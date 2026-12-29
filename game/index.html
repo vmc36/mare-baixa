@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Maré Baixa</title>
+<meta name="claude:search" content="Jogo 3D em primeira pessoa de simulação de pesca numa praia inspirada em Pernambuco. O jogador cava mariscos na maré baixa, pesca siris e peixes, espanta gaviões, vende na peixaria e compra equipamentos até chegar à jangada. Gênero: simulador no estilo Supermarket Simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<style>
+:root{--az:#123f7a;--am:#ffcf33;--br:#fbfaf4;--vm:#d63a2b;--vd:#1f8a55}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#7fb0d8;color:var(--br);font:600 16px/1.4 Barlow,Arial,sans-serif;user-select:none}
+.ic{width:1.5em;height:1.5em;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:6px;background:var(--br);color:#14305a;font:700 16px Barlow,Arial,sans-serif;box-shadow:0 3px 0 #9fb0c4}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,.big{font-family:"Bowlby One","Arial Black",sans-serif;font-weight:400;line-height:1;margin:0}
+button{font:700 16px Barlow,Arial,sans-serif;border:0;border-radius:6px;min-height:44px;padding:8px 18px;background:var(--am);color:#14305a;cursor:pointer}
+button:hover{background:#ffe07a}button:disabled{background:#cfd3d6;color:#5f676d;cursor:default}button:focus-visible{outline:3px solid var(--vm);outline-offset:2px}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}.on#hud{opacity:1}
+.p{position:absolute;background:var(--az);border-radius:8px;padding:10px 14px}
+#clock{left:18px;top:18px;display:flex;gap:14px;align-items:center}#clock .big{font-size:24px}#sky{font-size:20px;color:var(--am);display:flex}#tide{width:112px;height:40px;display:block}#tt{font-size:17px;color:#8fd6f2;display:flex}
+#money{right:18px;top:18px;background:var(--am);color:#14305a;font-size:24px;display:flex;gap:8px;align-items:center}#money .ic{width:30px;height:30px}
+#goal{left:18px;top:92px;background:var(--br);color:#14305a;font-size:18px;display:flex;gap:10px;align-items:center}#goal .ic{width:32px;height:32px}.pb{width:92px;height:10px;border-radius:5px;background:#c9d3de;overflow:hidden}.pb i{display:block;height:100%;background:var(--vd)}
+#bucket{right:18px;bottom:18px;display:grid;grid-template-columns:auto auto;gap:4px 12px;align-items:center;font-size:18px}#bucket>.ic{width:46px;height:46px;grid-row:span 2;color:var(--am)}#bar{height:10px;width:108px;background:#0a2850;border-radius:5px;overflow:hidden}#bar i{display:block;height:100%;background:var(--am)}#bv{display:flex;gap:10px;font-size:16px}#bv span{display:flex;gap:4px;align-items:center}#bv .ic{width:18px;height:18px}
+#hot{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:6px}
+.s{position:relative;width:68px;height:68px;border-radius:10px;background:#123f7ad9;display:grid;place-items:center;font-size:14px}.s>.ic{width:40px;height:40px}.s b{position:absolute;left:7px;top:3px;font-size:13px;color:var(--am)}.s.a{background:var(--am);color:#14305a}.s.a b{color:#14305a}.s.l>.ic{opacity:.4;margin-bottom:14px;width:32px;height:32px}.s small{position:absolute;bottom:4px;display:flex;align-items:center;gap:3px;font-size:14px}.s small .ic{width:14px;height:14px}
+#x{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0007}
+#ring{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;transform:rotate(-90deg);display:none}#ring circle{fill:none;stroke-width:6}
+#prompt{position:absolute;left:50%;top:66%;transform:translateX(-50%);background:#0b2a55e6;border-radius:10px;padding:8px 14px;display:flex;gap:10px;align-items:center;font-size:18px}#prompt .ic{width:34px;height:34px}#prompt .hot{color:var(--am);animation:pu .35s infinite alternate}@keyframes pu{to{transform:scale(1.25)}}#prompt:empty,#warn:empty{display:none}
+#warn{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:var(--vm);border-radius:10px;padding:8px 18px;display:flex;gap:14px;align-items:center}#warn .ic{width:42px;height:42px}
+#arrow{position:absolute;left:50%;top:50%;width:0;height:0;display:none}#arrow i{position:absolute;left:-16px;top:-150px;border:16px solid transparent;border-bottom:26px solid var(--vm)}
+#toasts{position:absolute;right:18px;top:92px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}.t{background:var(--br);color:#14305a;border-radius:8px;padding:6px 12px;display:flex;gap:8px;align-items:center;font-size:18px}.t .ic{width:28px;height:28px}.t.bad{background:var(--vm);color:#fff}
+#fight{position:absolute;left:50%;top:86px;transform:translateX(-50%);width:min(380px,80vw);display:none}#fight section{display:flex;gap:10px;align-items:center;margin:0 0 8px}#fight .ic{width:32px;height:32px;filter:drop-shadow(0 1px 3px #000)}#fight div{flex:1;height:20px;background:#0a2850;border-radius:10px;overflow:hidden;margin:0;border:2px solid var(--br)}#fight i{display:block;height:100%}#fight span{text-shadow:0 1px 4px #000}
+#mark{position:absolute;transform:translate(-50%,-100%);background:var(--am);color:#14305a;border-radius:6px;padding:4px 9px;font-size:15px;white-space:nowrap}#mark .ic{width:24px;height:24px}
+#fade{position:fixed;inset:0;background:#071630;opacity:0;pointer-events:none;transition:opacity .7s;display:grid;place-items:center;text-align:center}
+#menu,#modal{position:fixed;inset:0;display:none;overflow:auto}#menu.on{display:block}#modal.on{display:grid;place-items:center;background:#07163080;padding:16px}
+#menu{background:linear-gradient(90deg,#0d3466f2 0,#0d3466cc 34%,transparent 62%)}#mi{width:min(440px,90vw);margin-left:clamp(20px,6vw,90px);min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:24px 0}#mi h1{font-size:clamp(52px,8vw,92px);color:var(--am)}#mi p{margin:0;font-size:18px}
+#keys{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:14px 22px}#keys div{display:flex;gap:9px;align-items:center;color:var(--am)}#keys .ic{width:30px;height:30px}.row{display:flex;gap:10px;flex-wrap:wrap}.g{background:transparent;color:var(--br);box-shadow:inset 0 0 0 2px var(--br)}.g:hover{background:#ffffff22}
+.card{background:var(--br);color:#14305a;border-radius:12px;width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto}.card header{background:var(--az);color:var(--br);padding:18px 22px;display:flex;justify-content:space-between;gap:14px;align-items:center}.card h2{font-size:26px}.card main{padding:14px 22px 20px}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}.cd{background:#e9eff4;border-radius:10px;padding:14px 10px 10px;display:grid;justify-items:center;gap:8px;text-align:center;align-content:space-between;position:relative}.cd>.ic{width:58px;height:58px;color:var(--az)}.cd p{margin:0;display:flex;gap:4px;align-items:center;justify-content:center;font-size:18px;min-height:30px}.cd p .ic{width:28px;height:28px}.cd button{width:100%}button .ic{width:22px;height:22px}.cd.no>.ic{opacity:.25}.cd em{position:absolute;right:8px;top:6px;font-style:normal;font-size:20px}.has{background:#cfe9da}.fr{width:80%;height:7px;border-radius:4px;background:#c5d0da;overflow:hidden}.fr i{display:block;height:100%;background:#3aa0d8}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;flex-wrap:wrap}.ped{background:var(--am);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:20px}.ped span{display:flex;gap:8px;align-items:center}.ped .ic{width:36px;height:36px}.ped button{background:var(--az);color:var(--br)}.ped button:disabled{background:#d9b94a;color:#6b5612}
+@media(max-width:1000px){#bucket{bottom:100px}}
+@media(max-width:760px){#hot{gap:4px;bottom:10px}#bucket{bottom:74px;right:10px;padding:6px 10px}#clock{left:10px;top:10px;padding:8px 10px;gap:8px}#clock .big{font-size:18px}#tide{width:72px;height:26px}#tt{display:none}#money{right:10px;top:10px;font-size:18px;padding:8px 10px}#goal{left:10px;top:66px}#toasts{right:10px;top:66px}#warn{top:120px}.s{width:48px;height:54px}.s>.ic{width:28px;height:28px}#keys{grid-template-columns:repeat(2,auto)}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><div id="x"></div><svg id="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" stroke="#0b2a55aa"/><circle id="rg" cx="32" cy="32" r="27" stroke="#ffcf33" stroke-dasharray="0 200"/></svg><div class="p" id="clock"><div id="sky"></div><div class="big" id="hr"></div><canvas id="tide" width="224" height="80"></canvas><div id="tt"></div></div><div class="p big" id="money"></div><div class="p" id="goal"></div><div id="mark"></div><div id="toasts"></div><div id="warn"></div><div id="arrow"><i></i></div><div id="prompt"></div>
+<div id="fight"><section><span id="f1"></span><div><i id="ft"></i></div></section><section><span id="f2"></span><div><i id="fp" style="background:var(--am)"></i></div></section></div>
+<div id="hot"></div><div class="p" id="bucket"></div></div>
+<div id="modal"></div>
+<div id="menu" class="on"><div id="mi"><h1>Maré Baixa</h1><p>Cave marisco, puxe peixe grande e não deixe o gavião levar seu almoço.</p><div class="row"><button id="play">Ir pescar</button><button id="reset" class="g">Começar do zero</button></div>
+<div id="keys"></div></div></div>
+<div id="fade"><h2 id="fd"></h2></div>
+<script type="module" src="./game.js"></script></body></html>

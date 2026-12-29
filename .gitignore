@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+.claude/
+
+# capturas antigas soltas na raiz; as atuais ficam em prints/
+/*.jpg
